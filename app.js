@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   render();
 
   // --- CARREGAMENTO E SINCRONIZAÇÃO DE DADOS ---
+  // --- CARREGAMENTO E SINCRONIZAÇÃO DE DADOS ---
   async function initDatabaseAndLoadState() {
     try {
       await DBService.init();
@@ -38,41 +39,70 @@ document.addEventListener('DOMContentLoaded', async () => {
       const atribDB = await DBService.getAtribuicoes();
       const escalaDB = await DBService.getEscalaDia();
 
-      // Carrega do banco de dados do Supabase
+      // Carrega do banco de dados do Supabase ou inicializa com os professores padrão
       if (profsDB && profsDB.length > 0) {
         state.professores = profsDB;
       } else {
-        // Se o banco estiver vazio, usa o fallback do localStorage/vazio
         state.professores = loadProfessoresFallback();
+        // Se o Supabase estiver conectado mas o banco estiver vazio, salva os professores padrão na nuvem
+        if (DBService.supabaseClient && state.professores.length > 0) {
+          for (const p of state.professores) {
+            await DBService.saveProfessor(p);
+          }
+        }
       }
 
-      state.atribuicoes = Object.keys(atribDB).length > 0 ? atribDB : loadAtribuicoesFallback();
+      state.atribuicoes = atribDB || loadAtribuicoesFallback();
       state.escalaDia = escalaDB || loadEscalaDiaFallback();
 
       saveAllStorageBackup();
-      console.log("⚡ [App] Estado sincronizado e persistido com sucesso.");
+      setupRealtimeListeners();
+      render();
+      console.log("⚡ [App] Estado 100% sincronizado com o Supabase!");
     } catch (e) {
       console.warn("⚠️ Utilizando dados do localStorage como backup por erro de conexão:", e);
       state.professores = loadProfessoresFallback();
       state.atribuicoes = loadAtribuicoesFallback();
       state.escalaDia = loadEscalaDiaFallback();
+      render();
     }
   }
 
   function setupRealtimeListeners() {
     if (!DBService.supabaseClient) return;
 
-    // Escuta alterações na tabela de professores
+    console.log("📡 [App] Escutando atualizações em tempo real do Supabase...");
+
     DBService.supabaseClient
       .channel('schema-db-changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'professores' },
         async () => {
-          console.log("🔄 Alteração detectada nos professores! Recarregando...");
+          console.log("🔄 Alteração em professores recebida! Recarregando...");
           state.professores = await DBService.getProfessores();
-          // Adicione aqui a sua função que redesenha a tela/interface:
-          if (typeof renderApp === 'function') renderApp();
+          saveAllStorageBackup();
+          render();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'atribuicoes_professores' },
+        async () => {
+          console.log("🔄 Alteração em atribuições/escalas recebida! Recarregando...");
+          state.atribuicoes = await DBService.getAtribuicoes();
+          saveAllStorageBackup();
+          render();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'escala_chefia_dia' },
+        async () => {
+          console.log("🔄 Alteração na chefia do dia recebida! Recarregando...");
+          state.escalaDia = await DBService.getEscalaDia();
+          saveAllStorageBackup();
+          render();
         }
       )
       .subscribe();
@@ -81,7 +111,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   function loadProfessoresFallback() {
     const saved = localStorage.getItem('jifs_professores');
 
-    // Tenta ler do localStorage se existir
     let profs = [];
     if (saved) {
       try {
@@ -92,7 +121,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    // Paleta de cores com fallback seguro
+    // Se estiver totalmente vazio, usa os professores padrão da instituição
+    if (!profs || profs.length === 0) {
+      profs = [
+        { id: 'p1', nome: 'Prof. Carlos Eduardo', email: 'carlos.eduardo@sapucaia.ifsul.edu.br', modalidadePreferencial: 'Futsal', cor: '#10b981' },
+        { id: 'p2', nome: 'Profª Ana Paula', email: 'ana.paula@sapucaia.ifsul.edu.br', modalidadePreferencial: 'Voleibol', cor: '#0284c7' },
+        { id: 'p3', nome: 'Prof. Rodrigo Silva', email: 'rodrigo.silva@sapucaia.ifsul.edu.br', modalidadePreferencial: 'Basquete', cor: '#8b5cf6' },
+        { id: 'p4', nome: 'Profª Mariana Ramos', email: 'mariana.ramos@sapucaia.ifsul.edu.br', modalidadePreferencial: 'Handebol', cor: '#ec4899' },
+        { id: 'p5', nome: 'Prof. Fernando Souza', email: 'fernando.souza@sapucaia.ifsul.edu.br', modalidadePreferencial: 'Futebol', cor: '#f59e0b' }
+      ];
+    }
+
     const paleta = Array.isArray(window.JIFS_DATA?.paletaCoresProfessores)
       ? window.JIFS_DATA.paletaCoresProfessores
       : ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];

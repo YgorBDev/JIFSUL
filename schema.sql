@@ -181,3 +181,14 @@ INSERT INTO jogos (id, modalidade_nome, categoria, data_jogo, horario, chave, qu
 INSERT INTO atribuicoes_professores (jogo_id, professor_id) VALUES
 ('VF_1', 'p2'),
 ('VM_1', 'p1');
+
+-- ------------------------------------------------------------------------------
+-- 7. HABILITAR TEMPO REAL NO SUPABASE (REALTIME)
+-- ------------------------------------------------------------------------------
+-- Habilita o envio de alterações via WebSocket para os dispositivos conectados
+BEGIN;
+  ALTER PUBLICATION supabase_realtime ADD TABLE professores;
+  ALTER PUBLICATION supabase_realtime ADD TABLE atribuicoes_professores;
+  ALTER PUBLICATION supabase_realtime ADD TABLE escala_chefia_dia;
+COMMIT;
+

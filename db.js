@@ -5,8 +5,8 @@
 
 // --- CONFIGURAÇÃO DO SUPABASE ---
 const SUPABASE_CONFIG = {
-  url: "https://vjazrxsfehwntchgwbes.supabase.co",
-  anonKey: "sb_publishable_AccmJPHWzG75uWJ5Crw0xA_-ga4PuNB"
+  url: "https://emclggaaxjdcmfcpglyq.supabase.co",
+  anonKey: "sb_publishable_d2hPm2Qmv1Nk4jSowc_KUw_DUPKMg84"
 };
 
 const DBService = {
