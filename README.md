@@ -85,37 +85,6 @@ O banco de dados relacional é estruturado pelas seguintes tabelas principais (d
 
 ---
 
-## 🌐 Conectando com o Supabase
-
-O projeto já vem com as credenciais oficiais pré-configuradas no arquivo [`db.js`](file:///c:/Users/ygorb/JIFSUL/db.js):
-
-```javascript
-const SUPABASE_CONFIG = {
-  url: "https://emclggaaxjdcmfcpglyq.supabase.co",
-  anonKey: "sb_publishable_d2hPm2Qmv1Nk4jSowc_KUw_DUPKMg84"
-};
-```
-
-Para aplicar o schema no seu projeto Supabase:
-1. Acesse seu painel no [Supabase](https://supabase.com).
-2. Abra o **SQL Editor**.
-3. Execute o conteúdo do arquivo [`schema.sql`](file:///c:/Users/ygorb/JIFSUL/schema.sql).
-
----
-
-## 📦 Deploy na Vercel
-
-O projeto possui arquivo de rotas `vercel.json` pronto. Para publicar:
-
-```bash
-git remote add origin https://github.com/YgorBDev/JIFSUL.git
-git branch -M main
-git push -u origin main
-```
-Em seguida, conecte seu repositório no painel da [Vercel](https://vercel.com) para obter o link público!
-
----
-
 <div align="center">
 
 Desenvolvido para a Delegação do **Campus Sapucaia (IFSUL)** • JIFS 2026
