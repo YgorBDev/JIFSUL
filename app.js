@@ -48,9 +48,29 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
 
-        // Atribuições e escala do dia puxados diretamente do Supabase
-        state.atribuicoes = atribDB || {};
-        state.escalaDia = escalaDB || { "2026-08-25": "", "2026-08-26": "" };
+        // Se o Supabase possui atribuições cadastradas, utiliza a nuvem como verdade.
+        // Se o Supabase estiver vazio, sincroniza o backup do dispositivo para o Supabase!
+        if (atribDB && Object.keys(atribDB).length > 0) {
+          state.atribuicoes = atribDB;
+        } else {
+          const fallbackAtrib = loadAtribuicoesFallback();
+          state.atribuicoes = fallbackAtrib;
+          if (Object.keys(fallbackAtrib).length > 0) {
+            for (const jId in fallbackAtrib) {
+              await DBService.setAtribuicao(jId, fallbackAtrib[jId]);
+            }
+          }
+        }
+
+        if (escalaDB && Object.values(escalaDB).some(v => v !== '')) {
+          state.escalaDia = escalaDB;
+        } else {
+          const fallbackEscala = loadEscalaDiaFallback();
+          state.escalaDia = fallbackEscala;
+          for (const d in fallbackEscala) {
+            if (fallbackEscala[d]) await DBService.setEscalaDia(d, fallbackEscala[d]);
+          }
+        }
       } else {
         // Fallback local se estiver offline
         state.professores = (profsDB && profsDB.length > 0) ? profsDB : loadProfessoresFallback();

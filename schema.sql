@@ -56,7 +56,18 @@ INSERT INTO professores (id, nome, modalidade_preferencial, cor_hex) VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- ------------------------------------------------------------------------------
--- 5. HABILITAR TEMPO REAL NO SUPABASE (REALTIME)
+-- 5. DESABILITAR RLS E CONCEDER PERMISSÕES PÚBLICAS TOTAL (LEITURA E ESCRITA)
+-- ------------------------------------------------------------------------------
+ALTER TABLE professores DISABLE ROW LEVEL SECURITY;
+ALTER TABLE atribuicoes_professores DISABLE ROW LEVEL SECURITY;
+ALTER TABLE escala_chefia_dia DISABLE ROW LEVEL SECURITY;
+
+GRANT ALL ON TABLE professores TO anon, authenticated, postgres, service_role;
+GRANT ALL ON TABLE atribuicoes_professores TO anon, authenticated, postgres, service_role;
+GRANT ALL ON TABLE escala_chefia_dia TO anon, authenticated, postgres, service_role;
+
+-- ------------------------------------------------------------------------------
+-- 6. HABILITAR TEMPO REAL NO SUPABASE (REALTIME)
 -- ------------------------------------------------------------------------------
 BEGIN;
   ALTER PUBLICATION supabase_realtime ADD TABLE professores;
