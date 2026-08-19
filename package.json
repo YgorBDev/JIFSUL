@@ -4,8 +4,7 @@
   "description": "Dashboard de Controle de Horários & Conflitos - JIFS 2026 Campus Sapucaia",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve .",
-    "build": "echo 'Static deployment build completed'"
+    "start": "npx serve ."
   },
   "keywords": [
     "jifs",

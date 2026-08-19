@@ -1,6 +1,7 @@
 {
   "version": 2,
   "name": "jifs-2026-sapucaia",
+  "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
