@@ -4,7 +4,7 @@
 -- ==============================================================================
 
 -- ------------------------------------------------------------------------------
--- 0. LIMPEZA INICIAL
+-- 0. LIMPEZA DE ESTRUTURAS ANTIGAS
 -- ------------------------------------------------------------------------------
 DROP VIEW IF EXISTS vw_conflitos_escala CASCADE;
 DROP VIEW IF EXISTS vw_agenda_sapucaia CASCADE;
@@ -46,14 +46,13 @@ CREATE TABLE escala_chefia_dia (
 );
 
 -- ------------------------------------------------------------------------------
--- 4. POVOAMENTO INICIAL DE PROFESSORES PADRÃO
+-- 4. POVOAMENTO INICIAL DE PROFESSORES DA DELEGAÇÃO
 -- ------------------------------------------------------------------------------
-INSERT INTO professores (id, nome, email, modalidade_preferencial, cor_hex) VALUES
-('p1', 'Prof. Carlos Eduardo', 'carlos.eduardo@sapucaia.ifsul.edu.br', 'Futsal', '#10b981'),
-('p2', 'Profª Ana Paula', 'ana.paula@sapucaia.ifsul.edu.br', 'Voleibol', '#0284c7'),
-('p3', 'Prof. Rodrigo Silva', 'rodrigo.silva@sapucaia.ifsul.edu.br', 'Basquete', '#8b5cf6'),
-('p4', 'Profª Mariana Ramos', 'mariana.ramos@sapucaia.ifsul.edu.br', 'Handebol', '#ec4899'),
-('p5', 'Prof. Fernando Souza', 'fernando.souza@sapucaia.ifsul.edu.br', 'Futebol', '#f59e0b')
+INSERT INTO professores (id, nome, modalidade_preferencial, cor_hex) VALUES
+('p1', 'Prof. Roberto', 'Geral', '#10b981'),
+('p2', 'Profª Tarciana', 'Geral', '#0284c7'),
+('p3', 'Profª Cláudia', 'Geral', '#ec4899'),
+('p4', 'Prof. Luis', 'Geral', '#f59e0b')
 ON CONFLICT (id) DO NOTHING;
 
 -- ------------------------------------------------------------------------------
