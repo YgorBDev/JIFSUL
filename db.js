@@ -115,13 +115,22 @@ const DBService = {
 
   async saveProfessor(prof) {
     if (this.supabaseClient) {
-      await this.supabaseClient.from('professores').upsert({
-        id: prof.id,
-        nome: prof.nome,
-        email: prof.email,
-        modalidade_preferencial: prof.modalidadePreferencial || 'Geral',
-        cor_hex: prof.cor || '#10b981'
-      });
+      try {
+        const { error } = await this.supabaseClient.from('professores').upsert(
+          {
+            id: String(prof.id),
+            nome: prof.nome,
+            email: prof.email || null,
+            modalidade_preferencial: prof.modalidadePreferencial || 'Geral',
+            cor_hex: prof.cor || '#10b981'
+          },
+          { onConflict: 'id' }
+        );
+        if (error) console.error("❌ Erro ao salvar professor no Supabase:", error);
+        else console.log(`✅ Professor salvo no Supabase: ${prof.nome}`);
+      } catch (err) {
+        console.error("❌ Exceção ao salvar professor no Supabase:", err);
+      }
       return;
     }
 
@@ -137,8 +146,13 @@ const DBService = {
 
   async deleteProfessor(id) {
     if (this.supabaseClient) {
-      await this.supabaseClient.from('professores').delete().eq('id', id);
-      await this.supabaseClient.from('atribuicoes_professores').delete().eq('professor_id', id);
+      try {
+        await this.supabaseClient.from('professores').delete().eq('id', String(id));
+        await this.supabaseClient.from('atribuicoes_professores').delete().eq('professor_id', String(id));
+        console.log(`✅ Professor excluído do Supabase: ${id}`);
+      } catch (err) {
+        console.error("❌ Erro ao excluir professor no Supabase:", err);
+      }
       return;
     }
 
@@ -199,13 +213,27 @@ const DBService = {
 
   async setAtribuicao(jogoId, professorId) {
     if (this.supabaseClient) {
-      if (professorId) {
-        await this.supabaseClient.from('atribuicoes_professores').upsert({
-          jogo_id: jogoId,
-          professor_id: professorId
-        });
-      } else {
-        await this.supabaseClient.from('atribuicoes_professores').delete().eq('jogo_id', jogoId);
+      try {
+        if (professorId) {
+          const { error } = await this.supabaseClient.from('atribuicoes_professores').upsert(
+            {
+              jogo_id: String(jogoId),
+              professor_id: String(professorId)
+            },
+            { onConflict: 'jogo_id' }
+          );
+          if (error) console.error("❌ Erro ao salvar atribuição no Supabase:", error);
+          else console.log(`✅ Atribuição salva no Supabase: Jogo ${jogoId} -> Prof ${professorId}`);
+        } else {
+          const { error } = await this.supabaseClient
+            .from('atribuicoes_professores')
+            .delete()
+            .eq('jogo_id', String(jogoId));
+          if (error) console.error("❌ Erro ao remover atribuição no Supabase:", error);
+          else console.log(`✅ Atribuição removida do Supabase: Jogo ${jogoId}`);
+        }
+      } catch (err) {
+        console.error("❌ Exceção ao salvar atribuição no Supabase:", err);
       }
       return;
     }
@@ -261,13 +289,26 @@ const DBService = {
 
   async setEscalaDia(dataEscala, professorId) {
     if (this.supabaseClient) {
-      if (professorId) {
-        await this.supabaseClient.from('escala_chefia_dia').upsert({
-          data_escala: dataEscala,
-          professor_id: professorId
-        });
-      } else {
-        await this.supabaseClient.from('escala_chefia_dia').delete().eq('data_escala', dataEscala);
+      try {
+        if (professorId) {
+          const { error } = await this.supabaseClient.from('escala_chefia_dia').upsert(
+            {
+              data_escala: dataEscala,
+              professor_id: String(professorId)
+            },
+            { onConflict: 'data_escala' }
+          );
+          if (error) console.error("❌ Erro ao salvar chefia do dia no Supabase:", error);
+          else console.log(`✅ Chefia do dia ${dataEscala} salva no Supabase -> Prof ${professorId}`);
+        } else {
+          const { error } = await this.supabaseClient
+            .from('escala_chefia_dia')
+            .delete()
+            .eq('data_escala', dataEscala);
+          if (error) console.error("❌ Erro ao remover chefia do dia no Supabase:", error);
+        }
+      } catch (err) {
+        console.error("❌ Exceção ao salvar chefia do dia no Supabase:", err);
       }
       return;
     }

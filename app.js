@@ -31,7 +31,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   render();
 
   // --- CARREGAMENTO E SINCRONIZAÇÃO DE DADOS ---
-  // --- CARREGAMENTO E SINCRONIZAÇÃO DE DADOS ---
   async function initDatabaseAndLoadState() {
     try {
       await DBService.init();
@@ -39,21 +38,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       const atribDB = await DBService.getAtribuicoes();
       const escalaDB = await DBService.getEscalaDia();
 
-      // Carrega do banco de dados do Supabase ou inicializa com os professores padrão
-      if (profsDB && profsDB.length > 0) {
-        state.professores = profsDB;
-      } else {
-        state.professores = loadProfessoresFallback();
-        // Se o Supabase estiver conectado mas o banco estiver vazio, salva os professores padrão na nuvem
-        if (DBService.supabaseClient && state.professores.length > 0) {
+      if (DBService.supabaseClient) {
+        state.professores = (profsDB && profsDB.length > 0) ? profsDB : loadProfessoresFallback();
+        
+        // Se o Supabase estiver sem professores, popula os professores padrão na nuvem
+        if (!profsDB || profsDB.length === 0) {
           for (const p of state.professores) {
             await DBService.saveProfessor(p);
           }
         }
-      }
 
-      state.atribuicoes = atribDB || loadAtribuicoesFallback();
-      state.escalaDia = escalaDB || loadEscalaDiaFallback();
+        // Atribuições e escala do dia puxados diretamente do Supabase
+        state.atribuicoes = atribDB || {};
+        state.escalaDia = escalaDB || { "2026-08-25": "", "2026-08-26": "" };
+      } else {
+        // Fallback local se estiver offline
+        state.professores = (profsDB && profsDB.length > 0) ? profsDB : loadProfessoresFallback();
+        state.atribuicoes = (atribDB && Object.keys(atribDB).length > 0) ? atribDB : loadAtribuicoesFallback();
+        state.escalaDia = escalaDB || loadEscalaDiaFallback();
+      }
 
       saveAllStorageBackup();
       setupRealtimeListeners();
