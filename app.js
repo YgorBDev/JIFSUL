@@ -30,6 +30,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindEvents();
   render();
 
+  // --- RECONEXÃO E RE-SINCRONIZAÇÃO AUTOMÁTICA EM DISPOSITIVOS MÓVEIS ---
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') {
+      console.log("📱 [App] Celular/Aba reativada. Sincronizando com o Supabase...");
+      await initDatabaseAndLoadState();
+    }
+  });
+
+  window.addEventListener('focus', async () => {
+    console.log("📱 [App] Foco recuperado. Sincronizando com o Supabase...");
+    await initDatabaseAndLoadState();
+  });
+
   // --- CARREGAMENTO E SINCRONIZAÇÃO DE DADOS ---
   async function initDatabaseAndLoadState() {
     try {
